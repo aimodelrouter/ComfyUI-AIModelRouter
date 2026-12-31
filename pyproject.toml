@@ -1,0 +1,19 @@
+[project]
+name = "comfyui-aimodelrouter"
+description = "Zero-dependency ComfyUI custom nodes for ByteDance Seedance 2.6/2.5 (native audio), Kuaishou Kling 4.0/4.5 ($0.035/s), and Google Veo 3.1 Lite ($0.22/8s, 1-2 keyframes) via AI Model Router — save 60%-89% vs Fal.ai."
+version = "1.0.0"
+license = { file = "LICENSE" }
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Homepage = "https://aimodelrouter.ai/?utm_source=comfyui_node"
+Documentation = "https://aimodelrouter.ai/docs?utm_source=comfyui_node"
+Repository = "https://github.com/aimodelrouter/ComfyUI-AIModelRouter"
+Issues = "https://github.com/aimodelrouter/ComfyUI-AIModelRouter/issues"
+
+[tool.comfy]
+PublisherId = "aimodelrouter"
+DisplayName = "AI Model Router Video (Seedance 2.6 · Kling 4.0 · Veo 3.1)"
+Icon = ""

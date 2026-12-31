@@ -1,0 +1,1 @@
+# Zero extra pip dependencies required beyond standard ComfyUI runtime (Python stdlib + built-in torch/numpy/Pillow).
