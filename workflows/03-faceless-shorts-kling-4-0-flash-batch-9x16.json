@@ -1,0 +1,400 @@
+{
+  "last_node_id": 8,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        520,
+        480
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "title": "READ ME: cost and free start",
+      "properties": {
+        "text": ""
+      },
+      "widgets_values": [
+        "FACELESS SHORTS: three 5-second 9:16 clips with stereo sound, ready to cut together\n\nCOST: $0.175 per clip\n  1 clip, Kling 4.0 Flash, 5s, stereo   $0.175   (list rate $0.47)\n  This batch of 3 (one 15s Short)       $0.525   (list rate $1.41)\n  30 Shorts a month (90 clips)          $15.75   (list rate $42.30)\nList rates are Fal.ai prices. Check current prices: https://aimodelrouter.ai/pricing\n\nHOW IT WORKS\n1. Each video node is one clip: hook, middle, payoff. Edit the three prompts for your niche.\n2. Queue once. Clips are saved in output/ as shorts_1_hook, shorts_2_middle and shorts_3_payoff.\n3. For more clips, duplicate a video node and change its prompt and filename_prefix.\n\nGET A KEY\nClaim $1.00 free starter credit (no card) at https://aimodelrouter.ai/?utm_source=comfyui_node_402\nSet AIMODELROUTER_API_KEY before starting ComfyUI, or paste the key into api_key.\nDo not share a workflow that has a key pasted in it.\nFailed renders cost $0.00.\n\nThe starter credit covers one watermarked preview clip, so run clip 1 first: select clips 2 and 3 and press Ctrl+M to mute them.\nTop up from $9: https://aimodelrouter.ai/dashboard?mode=payg&amount=9&utm_source=comfyui_node_402#billing"
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 2,
+      "type": "AIModelRouterPriceEstimator",
+      "pos": [
+        40,
+        560
+      ],
+      "size": [
+        340,
+        150
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "title": "Monthly cost check ($0, offline)",
+      "outputs": [
+        {
+          "name": "our_total_usd",
+          "type": "FLOAT",
+          "links": null,
+          "slot_index": 0
+        },
+        {
+          "name": "saved_vs_fal_usd",
+          "type": "FLOAT",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "summary_text",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AIModelRouterPriceEstimator"
+      },
+      "widgets_values": [
+        "kuaishou/kling-4.0-flash",
+        5,
+        90
+      ]
+    },
+    {
+      "id": 3,
+      "type": "AIModelRouterVideoGenerator",
+      "pos": [
+        600,
+        40
+      ],
+      "size": [
+        440,
+        380
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "title": "Clip 1: Hook",
+      "inputs": [
+        {
+          "name": "start_image",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "end_image",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "preview_frames",
+          "type": "IMAGE",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "mp4_filepath",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "video_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        },
+        {
+          "name": "billing_receipt_json",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 3
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AIModelRouterVideoGenerator"
+      },
+      "widgets_values": [
+        "kuaishou/kling-4.0-flash",
+        "Extreme close-up of a glowing deep-sea jellyfish drifting upward in black water, slow camera rise, low ambient hum and soft bubbles, vertical composition",
+        5,
+        "9:16",
+        true,
+        301,
+        "fixed",
+        "shorts_1_hook",
+        "",
+        "",
+        16
+      ]
+    },
+    {
+      "id": 4,
+      "type": "AIModelRouterVideoGenerator",
+      "pos": [
+        1080,
+        40
+      ],
+      "size": [
+        440,
+        380
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "title": "Clip 2: Middle",
+      "inputs": [
+        {
+          "name": "start_image",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "end_image",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "preview_frames",
+          "type": "IMAGE",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "mp4_filepath",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "video_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        },
+        {
+          "name": "billing_receipt_json",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 3
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AIModelRouterVideoGenerator"
+      },
+      "widgets_values": [
+        "kuaishou/kling-4.0-flash",
+        "An anglerfish lure lights up in total darkness and reveals its teeth, sudden camera push-in, deep sub-bass hit and water rumble, vertical composition",
+        5,
+        "9:16",
+        true,
+        302,
+        "fixed",
+        "shorts_2_middle",
+        "",
+        "",
+        16
+      ]
+    },
+    {
+      "id": 5,
+      "type": "AIModelRouterVideoGenerator",
+      "pos": [
+        1560,
+        40
+      ],
+      "size": [
+        440,
+        380
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "title": "Clip 3: Payoff",
+      "inputs": [
+        {
+          "name": "start_image",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "end_image",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "preview_frames",
+          "type": "IMAGE",
+          "links": [
+            3
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "mp4_filepath",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "video_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        },
+        {
+          "name": "billing_receipt_json",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 3
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AIModelRouterVideoGenerator"
+      },
+      "widgets_values": [
+        "kuaishou/kling-4.0-flash",
+        "A giant squid eye opens in front of a submersible window, torch beam sweeping across it, metallic creak and muffled sonar ping, vertical composition",
+        5,
+        "9:16",
+        true,
+        303,
+        "fixed",
+        "shorts_3_payoff",
+        "",
+        "",
+        16
+      ]
+    },
+    {
+      "id": 6,
+      "type": "PreviewImage",
+      "pos": [
+        640,
+        480
+      ],
+      "size": [
+        360,
+        300
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "title": "Clip 1 frames",
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      }
+    },
+    {
+      "id": 7,
+      "type": "PreviewImage",
+      "pos": [
+        1120,
+        480
+      ],
+      "size": [
+        360,
+        300
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "title": "Clip 2 frames",
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      }
+    },
+    {
+      "id": 8,
+      "type": "PreviewImage",
+      "pos": [
+        1600,
+        480
+      ],
+      "size": [
+        360,
+        300
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "title": "Clip 3 frames",
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      3,
+      0,
+      6,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      4,
+      0,
+      7,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      5,
+      0,
+      8,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "info": "Three 5s 9:16 clips with native stereo audio on Kling 4.0 Flash. $0.175 per clip, $0.525 per batch."
+  },
+  "version": 0.4
+}

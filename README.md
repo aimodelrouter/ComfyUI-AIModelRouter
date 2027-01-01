@@ -62,7 +62,19 @@ Restart ComfyUI — no additional packages are required.
 
 ---
 
-## Included Nodes & Ready-to-Drop Workflows
+## Production Workflows
+
+Three complete pipelines in [`workflows/`](./workflows/). Each opens with a note that shows the cost and what the free credit covers. List rates are Fal.ai prices.
+
+| Workflow | What it makes | Cost | List rate |
+| :--- | :--- | :---: | :---: |
+| **[`01-ai-short-drama-seedance-2-6-native-audio-multi-shot.json`](./workflows/01-ai-short-drama-seedance-2-6-native-audio-multi-shot.json)** | One 30s 1080p episode: a Nano Banana 3 character still, then three Seedance 2.6 shots with spoken dialogue | **`$6.02`** | `$36.30` |
+| **[`02-ecommerce-nano-banana-3-4k-rgba-to-veo-3-1-product-ad.json`](./workflows/02-ecommerce-nano-banana-3-4k-rgba-to-veo-3-1-product-ad.json)** | A 4K transparent product cutout, then an 8s Veo 3.1 Lite ad | **`$0.259`** | `$0.70` |
+| **[`03-faceless-shorts-kling-4-0-flash-batch-9x16.json`](./workflows/03-faceless-shorts-kling-4-0-flash-batch-9x16.json)** | Three 5s vertical Kling 4.0 Flash clips with stereo sound | **`$0.525`** | `$1.41` |
+
+The `$1.00` starter credit covers one preview in total: a 5s clip on Kling 4.0 Flash or a Seedance Flash model, or one 1K image on Nano Banana 3 or GPT-Image 2.6. Full pipelines need a top-up from `$9`.
+
+## Single-Node Examples
 
 Drag any JSON file from [`example_workflows/`](./example_workflows/) straight onto the ComfyUI canvas:
 
@@ -75,6 +87,20 @@ Drag any JSON file from [`example_workflows/`](./example_workflows/) straight on
 - `mp4_filepath` (`STRING`): Local path to the full-bitrate H.264/HEVC + stereo AAC `.mp4` saved in ComfyUI's `output/` folder.
 - `video_url` (`STRING`): Signed 1-hour HTTPS MP4 stream URL.
 - `billing_receipt_json` (`STRING`): Auditable JSON receipt (`task_id`, `model`, `seconds`, `charged_usd`).
+
+### Image Node (`AIModelRouterImageGenerator`)
+
+| Model | Resolutions (price per image) | Transparent background |
+| :--- | :--- | :---: |
+| `google/nano-banana-3` | 1K `$0.019` · 2K `$0.025` · 4K `$0.039` | Yes |
+| `openai/gpt-image-2.6` | 1K `$0.009` · 2K `$0.027` | Yes |
+| `bytedance/seedream-5.5` | 1K `$0.020` · 2K `$0.035` · 3K `$0.045` | No |
+| `meta/muse-image-2.0` | 1K `$0.0074` · 2K `$0.0079` | No |
+
+- Connect `reference_image` to edit a picture; leave it empty for text-to-image. Seedream adds `$0.008` for the reference image.
+- `image` (`IMAGE`): RGB, with transparent areas on white. Connect it to `start_image` on the video node to use it as the first frame.
+- `mask` (`MASK`): 1 where the picture is transparent, the same convention as `LoadImage`.
+- `billing_receipt_json` (`STRING`): `charged_usd`, size and the path of the saved file. That file is the original download, so its transparency and any C2PA manifest are kept.
 
 ---
 

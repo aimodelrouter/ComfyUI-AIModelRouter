@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-aimodelrouter"
 description = "Save 63%-83% vs Fal.ai in ComfyUI: native-audio Kling 4.0 ($0.035/s), Seedance 2.6 ($0.139/s) & Google Veo 3.1 Lite ($0.22/8s). 48kHz audio + C2PA, $0 on failed renders, zero extra pip deps."
-version = "1.0.1"
+version = "1.1.0"
 license = { file = "LICENSE" }
 readme = "README.md"
 requires-python = ">=3.10"
@@ -15,5 +15,5 @@ Issues = "https://github.com/aimodelrouter/ComfyUI-AIModelRouter/issues"
 
 [tool.comfy]
 PublisherId = "aimodelrouter"
-DisplayName = "AI Model Router Video (Seedance 2.6 · Kling 4.0 · Veo 3.1)"
+DisplayName = "AI Model Router Video & Image (Seedance 2.6 · Kling 4.0 · Veo 3.1 · Nano Banana 3)"
 Icon = "https://aimodelrouter.ai/icon.svg"

@@ -1,9 +1,10 @@
 """
-ComfyUI-AIModelRouter — Zero-Extra-Dependency Video Generation Nodes.
+ComfyUI-AIModelRouter — Zero-Extra-Dependency Video & Image Generation Nodes.
 
 Supports Text-to-Video (T2V), Image-to-Video (I2V), and 2-Frame Start+End Keyframe
 transitions across ByteDance Seedance 2.6 / 2.5, Kuaishou Kling 4.0 / 4.5, and
-Google Veo 3.1 Lite via https://api.aimodelrouter.ai/v1/videos/generations.
+Google Veo 3.1 Lite via https://api.aimodelrouter.ai/v1/videos/generations, plus
+Nano Banana 3, GPT-Image 2.6, Seedream 5.5 and Muse Image 2.0 stills via /v1/images/*.
 """
 from __future__ import annotations
 
@@ -20,11 +21,12 @@ import urllib.error
 import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 DEFAULT_API_BASE = "https://api.aimodelrouter.ai"
-SIGNUP_KEY_URL = "https://aimodelrouter.ai/dashboard?utm_source=comfyui_node"
+SIGNUP_KEY_URL = "https://aimodelrouter.ai/?utm_source=comfyui_node_402"
+CLAIM_HINT = f"Claim $1.00 free starter credit (no card) at {SIGNUP_KEY_URL}"
 TOPUP_UNLOCK_URL = (
-    "https://aimodelrouter.ai/dashboard?mode=payg&amount=10&utm_source=comfyui_node#billing"
+    "https://aimodelrouter.ai/dashboard?mode=payg&amount=9&utm_source=comfyui_node_402#billing"
 )
 
 MODEL_SPECS: Dict[str, Dict[str, Any]] = {
@@ -161,6 +163,32 @@ MODEL_SPECS: Dict[str, Dict[str, Any]] = {
 }
 
 MODEL_CHOICES: List[str] = list(MODEL_SPECS.keys())
+
+IMAGE_MODEL_SPECS: Dict[str, Dict[str, Any]] = {
+    "google/nano-banana-3": {
+        "tiers": {"1K": 0.019, "2K": 0.025, "4K": 0.039},
+        "ratios": ["1:1", "16:9", "9:16", "4:3", "3:4"],
+        "transparent": True,
+    },
+    "openai/gpt-image-2.6": {
+        "tiers": {"1K": 0.009, "2K": 0.027},
+        "ratios": ["1:1", "3:2", "2:3"],
+        "transparent": True,
+    },
+    "bytedance/seedream-5.5": {
+        "tiers": {"1K": 0.020, "2K": 0.035, "3K": 0.045},
+        "ratios": ["1:1", "16:9", "9:16", "4:3", "3:4"],
+        "transparent": False,
+    },
+    "meta/muse-image-2.0": {
+        "tiers": {"1K": 0.0074, "2K": 0.0079},
+        "ratios": ["1:1", "16:9", "9:16", "4:3", "3:4"],
+        "transparent": False,
+    },
+}
+IMAGE_MODEL_CHOICES: List[str] = list(IMAGE_MODEL_SPECS.keys())
+IMAGE_RESOLUTION_CHOICES: List[str] = ["1K", "2K", "3K", "4K"]
+IMAGE_ASPECT_RATIO_CHOICES: List[str] = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"]
 ASPECT_RATIO_CHOICES: List[str] = ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"]
 
 
@@ -209,8 +237,7 @@ def _resolve_api_key(widget_key: str) -> str:
     raw = (widget_key or "").strip() or os.environ.get("AIMODELROUTER_API_KEY", "").strip()
     if not raw:
         raise RuntimeError(
-            "Missing AI Model Router API key. Claim a free amr_live_... key with $1.00 "
-            f"welcome credit (no card required) at {SIGNUP_KEY_URL} and set "
+            f"Missing AI Model Router API key. {CLAIM_HINT} then set "
             "AIMODELROUTER_API_KEY in your environment (or paste into api_key)."
         )
     return raw
@@ -253,7 +280,7 @@ def _encode_rgb_rows_as_png_bytes(width: int, height: int, rgb_rows: List[bytes]
     )
 
 
-def _image_tensor_to_jpeg_data_uri(image_tensor: Any) -> str:
+def _image_tensor_to_jpeg_data_uri(image_tensor: Any, max_edge_px: int = 1920) -> str:
     """
     Convert a ComfyUI IMAGE tensor ([B, H, W, C] float32 in 0..1), numpy array, PIL Image,
     data-URI string, or pure-Python nested list into a compact JPEG/PNG data URI.
@@ -281,8 +308,8 @@ def _image_tensor_to_jpeg_data_uri(image_tensor: Any) -> str:
             pil_img = pil_img.convert("RGB")
 
         max_edge = max(pil_img.width, pil_img.height)
-        if max_edge > 1920:
-            scale = 1920.0 / float(max_edge)
+        if max_edge > max_edge_px:
+            scale = float(max_edge_px) / float(max_edge)
             new_w = max(64, int(round((pil_img.width * scale) / 2.0) * 2))
             new_h = max(64, int(round((pil_img.height * scale) / 2.0) * 2))
             resample = getattr(Image, "Resampling", Image).LANCZOS
@@ -390,20 +417,114 @@ def _format_http_error(status: int, raw_body: str, api_key: str) -> str:
     if status == 401:
         return (
             f"AI Model Router HTTP 401 (Invalid or missing API key). "
-            f"Claim your free amr_live_... key ($1.00 welcome credit, no card) at: {SIGNUP_KEY_URL}"
+            f"{CLAIM_HINT}"
             + (f" | Gateway detail: {detail}" if detail else "")
         )
     if status == 402:
         return (
             f"AI Model Router HTTP 402 ($0.00 charged on this attempt). "
-            f"Unlock all 13 watermark-free 720p & 1080p video models (save 60%-89% vs Fal.ai) "
-            f"with $10 PAYG (valid 12 months, zero subscription) at: {TOPUP_UNLOCK_URL}"
+            f"{CLAIM_HINT} | Starter credit already used? Top up from $9 "
+            f"(valid 12 months, zero subscription) at {TOPUP_UNLOCK_URL}"
             + (f" | Gateway detail: {detail}" if detail else "")
         )
     return f"AI Model Router HTTP {status}: {detail or safe_body[:260]}"
 
 
-class AIModelRouterVideoGenerator:
+def _resolve_base_url() -> str:
+    base_url = os.environ.get("AIMODELROUTER_BASE_URL", DEFAULT_API_BASE).rstrip("/")
+    return base_url[:-3] if base_url.endswith("/v1") else base_url
+
+
+class _GatewayClient:
+    def __init__(
+        self,
+        urlopen_fn: Any = None,
+        output_dir_override: Optional[str] = None,
+        poll_interval_sec: float = 4.0,
+    ) -> None:
+        self._urlopen = urlopen_fn or urllib.request.urlopen
+        self._output_dir_override = output_dir_override
+        self._poll_interval_sec = poll_interval_sec
+
+    def _json_request(
+        self,
+        method: str,
+        url: str,
+        api_key: str,
+        payload: Optional[Dict[str, Any]] = None,
+        extra_headers: Optional[Dict[str, str]] = None,
+        timeout: int = 45,
+        body: Optional[bytes] = None,
+        content_type: str = "application/json",
+    ) -> Dict[str, Any]:
+        headers: Dict[str, str] = {
+            "Authorization": f"Bearer {api_key}",
+            "Accept": "application/json",
+            "User-Agent": f"comfyui-aimodelrouter/{VERSION}",
+            "X-Client": f"comfyui-aimodelrouter/{VERSION}",
+        }
+        if extra_headers:
+            headers.update(extra_headers)
+        data_bytes: Optional[bytes] = body
+        if payload is not None:
+            data_bytes = json.dumps(payload).encode("utf-8")
+        if data_bytes is not None:
+            headers["Content-Type"] = content_type
+
+        req = urllib.request.Request(url, data=data_bytes, headers=headers, method=method)
+        try:
+            with self._urlopen(req, timeout=timeout) as resp:
+                raw = resp.read().decode("utf-8", "replace")
+                return json.loads(raw) if raw.strip() else {}
+        except urllib.error.HTTPError as err:
+            raw_err = ""
+            try:
+                raw_err = err.read().decode("utf-8", "replace")
+            except Exception:
+                raw_err = str(err)
+            raise RuntimeError(_format_http_error(err.code, raw_err, api_key)) from None
+        except Exception as exc:
+            raise RuntimeError(
+                f"AI Model Router network error: {_redact_secrets(str(exc), api_key)}"
+            ) from None
+
+    def _download_atomic(self, media_url: str, dest_path: pathlib.Path, api_key: str) -> None:
+        if not media_url.startswith(("https://", "http://127.0.0.1", "http://localhost")):
+            raise RuntimeError("Refusing to download media from a non-HTTPS URL.")
+        req = urllib.request.Request(
+            media_url,
+            headers={
+                "User-Agent": f"comfyui-aimodelrouter/{VERSION}",
+                "X-Client": f"comfyui-aimodelrouter/{VERSION}",
+            },
+            method="GET",
+        )
+        tmp_fd, tmp_name = tempfile.mkstemp(
+            prefix=".tmp_amr_", suffix=dest_path.suffix, dir=str(dest_path.parent)
+        )
+        os.close(tmp_fd)
+        tmp_path = pathlib.Path(tmp_name)
+        try:
+            with self._urlopen(req, timeout=120) as resp, open(tmp_path, "wb") as out_f:
+                while True:
+                    _check_comfy_interrupt()
+                    chunk = resp.read(256 * 1024)
+                    if not chunk:
+                        break
+                    out_f.write(chunk)
+            os.replace(str(tmp_path), str(dest_path))
+        except Exception as exc:
+            try:
+                if tmp_path.exists():
+                    tmp_path.unlink()
+            except Exception:
+                pass
+            raise RuntimeError(
+                f"Failed to download rendered media: {_redact_secrets(str(exc), api_key)}"
+            ) from None
+
+
+class AIModelRouterVideoGenerator(_GatewayClient):
     """
     Async T2V / I2V / 2-Keyframe Video Generator node for AI Model Router.
     """
@@ -455,90 +576,6 @@ class AIModelRouterVideoGenerator:
     OUTPUT_NODE = True
     CATEGORY = "AI Model Router/Video"
 
-    def __init__(
-        self,
-        urlopen_fn: Any = None,
-        output_dir_override: Optional[str] = None,
-        poll_interval_sec: float = 4.0,
-    ) -> None:
-        self._urlopen = urlopen_fn or urllib.request.urlopen
-        self._output_dir_override = output_dir_override
-        self._poll_interval_sec = poll_interval_sec
-
-    def _json_request(
-        self,
-        method: str,
-        url: str,
-        api_key: str,
-        payload: Optional[Dict[str, Any]] = None,
-        extra_headers: Optional[Dict[str, str]] = None,
-        timeout: int = 45,
-    ) -> Dict[str, Any]:
-        headers: Dict[str, str] = {
-            "Authorization": f"Bearer {api_key}",
-            "Accept": "application/json",
-            "User-Agent": f"comfyui-aimodelrouter/{VERSION}",
-            "X-Client": f"comfyui-aimodelrouter/{VERSION}",
-        }
-        if extra_headers:
-            headers.update(extra_headers)
-        data_bytes: Optional[bytes] = None
-        if payload is not None:
-            headers["Content-Type"] = "application/json"
-            data_bytes = json.dumps(payload).encode("utf-8")
-
-        req = urllib.request.Request(url, data=data_bytes, headers=headers, method=method)
-        try:
-            with self._urlopen(req, timeout=timeout) as resp:
-                raw = resp.read().decode("utf-8", "replace")
-                return json.loads(raw) if raw.strip() else {}
-        except urllib.error.HTTPError as err:
-            raw_err = ""
-            try:
-                raw_err = err.read().decode("utf-8", "replace")
-            except Exception:
-                raw_err = str(err)
-            raise RuntimeError(_format_http_error(err.code, raw_err, api_key)) from None
-        except Exception as exc:
-            raise RuntimeError(
-                f"AI Model Router network error: {_redact_secrets(str(exc), api_key)}"
-            ) from None
-
-    def _download_mp4_atomic(self, video_url: str, dest_path: pathlib.Path, api_key: str) -> None:
-        if not video_url.startswith(("https://", "http://127.0.0.1", "http://localhost")):
-            raise RuntimeError("Refusing to download video from non-HTTPS URL.")
-        req = urllib.request.Request(
-            video_url,
-            headers={
-                "User-Agent": f"comfyui-aimodelrouter/{VERSION}",
-                "X-Client": f"comfyui-aimodelrouter/{VERSION}",
-            },
-            method="GET",
-        )
-        tmp_fd, tmp_name = tempfile.mkstemp(
-            prefix=".tmp_amr_", suffix=".mp4", dir=str(dest_path.parent)
-        )
-        os.close(tmp_fd)
-        tmp_path = pathlib.Path(tmp_name)
-        try:
-            with self._urlopen(req, timeout=120) as resp, open(tmp_path, "wb") as out_f:
-                while True:
-                    _check_comfy_interrupt()
-                    chunk = resp.read(256 * 1024)
-                    if not chunk:
-                        break
-                    out_f.write(chunk)
-            os.replace(str(tmp_path), str(dest_path))
-        except Exception as exc:
-            try:
-                if tmp_path.exists():
-                    tmp_path.unlink()
-            except Exception:
-                pass
-            raise RuntimeError(
-                f"Failed to download rendered MP4: {_redact_secrets(str(exc), api_key)}"
-            ) from None
-
     def generate_video(
         self,
         model: str,
@@ -563,9 +600,7 @@ class AIModelRouterVideoGenerator:
             raise ValueError("Connect start_image when providing an end_image keyframe.")
 
         effective_seconds = _normalize_duration_for_model(target_model, int(seconds))
-        base_url = os.environ.get("AIMODELROUTER_BASE_URL", DEFAULT_API_BASE).rstrip("/")
-        if base_url.endswith("/v1"):
-            base_url = base_url[:-3]
+        base_url = _resolve_base_url()
 
         payload: Dict[str, Any] = {
             "model": target_model,
@@ -656,7 +691,7 @@ class AIModelRouterVideoGenerator:
         safe_prefix = _sanitize_prefix(filename_prefix)
         short_task = re.sub(r"[^A-Za-z0-9_-]", "", task_id)[-16:] or str(int(time.time()))
         mp4_path = out_dir / f"{safe_prefix}_{short_task}.mp4"
-        self._download_mp4_atomic(video_url, mp4_path, resolved_key)
+        self._download_atomic(video_url, mp4_path, resolved_key)
 
         if pbar:
             pbar.update_absolute(100)
@@ -672,6 +707,229 @@ class AIModelRouterVideoGenerator:
             "saved_mp4": str(mp4_path),
         }
         return (preview_tensor, str(mp4_path), video_url, json.dumps(receipt, indent=2))
+
+
+def _encode_multipart(fields: Dict[str, str], file_field: str, data_uri: str) -> Tuple[bytes, str]:
+    """Encode text fields plus one data-URI image as multipart/form-data."""
+    header, encoded = data_uri.split(",", 1)
+    mime = header[len("data:"):].split(";", 1)[0]
+    boundary = f"----amr{os.urandom(16).hex()}"
+    parts = [
+        f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode("utf-8")
+        for name, value in fields.items()
+    ]
+    filename = "reference.png" if mime == "image/png" else "reference.jpg"
+    parts.append(
+        f'--{boundary}\r\nContent-Disposition: form-data; name="{file_field}"; filename="{filename}"\r\n'
+        f"Content-Type: {mime}\r\n\r\n".encode("utf-8")
+        + base64.b64decode(encoded)
+        + b"\r\n"
+    )
+    parts.append(f"--{boundary}--\r\n".encode("ascii"))
+    return b"".join(parts), f"multipart/form-data; boundary={boundary}"
+
+
+def _decode_image_and_mask(path: pathlib.Path) -> Tuple[Any, Any]:
+    """
+    Decode an image file into ComfyUI IMAGE [1,H,W,3] and MASK [1,H,W] floats in 0..1.
+
+    Transparent pixels are placed on white in IMAGE, so it can feed a video node directly.
+    MASK follows ComfyUI's LoadImage convention: 1.0 is transparent, 0.0 is opaque.
+    """
+    try:
+        from PIL import Image  # Standard inside ComfyUI
+        import numpy as np  # Standard inside ComfyUI
+    except ImportError:
+        raise RuntimeError(
+            f"Image saved to {path}, but Pillow and numpy are needed to show it in ComfyUI."
+        ) from None
+
+    with Image.open(path) as img:
+        rgba = np.asarray(img.convert("RGBA")).astype(np.float32) / 255.0
+    alpha = rgba[..., 3:4]
+    image = (rgba[..., :3] * alpha + (1.0 - alpha))[None, ...]
+    mask = (1.0 - alpha[..., 0])[None, ...]
+    try:
+        import torch  # type: ignore
+
+        return torch.from_numpy(image), torch.from_numpy(mask)
+    except ImportError:
+        return image, mask
+
+
+class AIModelRouterImageGenerator(_GatewayClient):
+    """
+    Text-to-image and reference-image editing. Connect `image` straight into
+    AIModelRouterVideoGenerator's `start_image` (first frame).
+    """
+
+    @classmethod
+    def INPUT_TYPES(cls) -> Dict[str, Any]:
+        return {
+            "required": {
+                "model": (IMAGE_MODEL_CHOICES, {"default": "google/nano-banana-3"}),
+                "prompt": (
+                    "STRING",
+                    {
+                        "multiline": True,
+                        "default": "Studio product photo of a matte black ceramic mug, softbox lighting, crisp edges",
+                    },
+                ),
+                "resolution": (IMAGE_RESOLUTION_CHOICES, {"default": "1K"}),
+                "aspect_ratio": (IMAGE_ASPECT_RATIO_CHOICES, {"default": "16:9"}),
+                "background": (["opaque", "transparent"], {"default": "opaque"}),
+                "seed": ("INT", {"default": 1, "min": 0, "max": 2147483647}),
+                "filename_prefix": ("STRING", {"default": "aimodelrouter_image"}),
+            },
+            "optional": {
+                "reference_image": ("IMAGE",),
+                "api_key": (
+                    "STRING",
+                    {
+                        "default": "",
+                        "multiline": False,
+                        "placeholder": "Leave blank to use AIMODELROUTER_API_KEY env var",
+                    },
+                ),
+            },
+        }
+
+    RETURN_TYPES = ("IMAGE", "MASK", "STRING")
+    RETURN_NAMES = ("image", "mask", "billing_receipt_json")
+    FUNCTION = "generate_image"
+    OUTPUT_NODE = True
+    CATEGORY = "AI Model Router/Image"
+
+    def generate_image(
+        self,
+        model: str,
+        prompt: str,
+        resolution: str = "1K",
+        aspect_ratio: str = "16:9",
+        background: str = "opaque",
+        seed: int = 1,
+        filename_prefix: str = "aimodelrouter_image",
+        reference_image: Any = None,
+        api_key: str = "",
+    ) -> Tuple[Any, Any, str]:
+        resolved_key = _resolve_api_key(api_key)
+        spec = IMAGE_MODEL_SPECS.get(model)
+        if spec is None:
+            raise ValueError(f"Unknown image model '{model}'. Choose one of: {', '.join(IMAGE_MODEL_CHOICES)}.")
+        # Refuse unsupported settings here instead of quietly rendering (and billing) something else
+        if resolution not in spec["tiers"]:
+            raise ValueError(f"'{model}' supports {', '.join(spec['tiers'])}, not {resolution}.")
+        if aspect_ratio not in spec["ratios"]:
+            raise ValueError(f"'{model}' supports aspect ratios {', '.join(spec['ratios'])}, not {aspect_ratio}.")
+        if background == "transparent" and not spec["transparent"]:
+            raise ValueError(
+                f"'{model}' renders opaque images only. Use 'google/nano-banana-3' or "
+                "'openai/gpt-image-2.6' for a transparent background."
+            )
+        clean_prompt = (prompt or "").strip()
+        if not clean_prompt:
+            raise ValueError("Provide an image prompt.")
+
+        # Always asynchronous: a 4K render can outlast an HTTP proxy's response limit
+        fields: Dict[str, Any] = {
+            "model": model,
+            "prompt": clean_prompt,
+            "resolution": resolution,
+            "aspect_ratio": aspect_ratio,
+            "background": background,
+            "async": True,
+        }
+        reference_uri = (
+            _image_tensor_to_jpeg_data_uri(reference_image, max_edge_px=3072)
+            if reference_image is not None
+            else ""
+        )
+        idem = hashlib.sha256(
+            json.dumps([fields, seed, reference_uri, int(time.time() // 30)]).encode("utf-8")
+        ).hexdigest()[:28]
+        headers = {"Idempotency-Key": f"comfyui-img-{idem}"}
+        base_url = _resolve_base_url()
+
+        pbar = _make_progress_bar(100)
+        if pbar:
+            pbar.update_absolute(5)
+
+        if reference_uri:
+            body, content_type = _encode_multipart(
+                {k: "true" if v is True else str(v) for k, v in fields.items()}, "image", reference_uri
+            )
+            data = self._json_request(
+                "POST",
+                f"{base_url}/v1/images/edits",
+                resolved_key,
+                extra_headers=headers,
+                timeout=120,
+                body=body,
+                content_type=content_type,
+            )
+        else:
+            data = self._json_request(
+                "POST",
+                f"{base_url}/v1/images/generations",
+                resolved_key,
+                payload=fields,
+                extra_headers=headers,
+                timeout=120,
+            )
+
+        task_id = str(data.get("task_id") or "")
+        if not task_id:
+            raise RuntimeError("Gateway did not return a task_id ($0.00 charged).")
+
+        started = time.monotonic()
+        while str(data.get("status", "")).lower() in ("queued", "processing", "submitting"):
+            elapsed = time.monotonic() - started
+            if elapsed > 600:
+                raise RuntimeError(
+                    f"Image task {task_id} did not finish within 10 minutes. A failed render is refunded in full."
+                )
+            _check_comfy_interrupt()
+            time.sleep(self._poll_interval_sec)
+            _check_comfy_interrupt()
+            data = self._json_request(
+                "GET", f"{base_url}/v1/images/generations/{task_id}", resolved_key, timeout=30
+            )
+            if pbar:
+                pbar.update_absolute(min(95, 10 + int(elapsed)))
+
+        items = data.get("data") or []
+        image_url = str(data.get("image_url") or (items[0].get("url") if items else "") or "")
+        status = str(data.get("status", "")).lower()
+        if status != "succeeded" or not image_url:
+            err = data.get("error") if isinstance(data.get("error"), dict) else {}
+            raise RuntimeError(
+                f"AI Model Router task {task_id} {status}: "
+                + _redact_secrets(str(err.get("message") or "Render failed ($0.00 charged)."), resolved_key)
+            )
+
+        mime = str(items[0].get("mime_type", "")) if items else ""
+        ext = {"image/jpeg": ".jpg", "image/webp": ".webp"}.get(mime, ".png")
+        short_task = re.sub(r"[^A-Za-z0-9_-]", "", task_id)[-16:]
+        # The delivered file is kept byte for byte, so its alpha channel and any C2PA manifest survive
+        saved = _resolve_output_dir(self._output_dir_override) / (
+            f"{_sanitize_prefix(filename_prefix)}_{short_task}{ext}"
+        )
+        self._download_atomic(image_url, saved, resolved_key)
+        if pbar:
+            pbar.update_absolute(100)
+
+        image, mask = _decode_image_and_mask(saved)
+        receipt = {
+            "task_id": task_id,
+            "model": data.get("model", model),
+            "resolution": data.get("resolution", resolution),
+            "width": data.get("width"),
+            "height": data.get("height"),
+            "has_native_alpha": bool(data.get("has_native_alpha", False)),
+            "charged_usd": data.get("charged_usd", 0),
+            "saved_image": str(saved),
+        }
+        return (image, mask, json.dumps(receipt, indent=2))
 
 
 class AIModelRouterPriceEstimator:
@@ -711,7 +969,7 @@ class AIModelRouterPriceEstimator:
         mkt_total = round(mkt_clip * count, 4)
         saved_usd = round(max(0.0, mkt_total - our_total), 4)
         pct = int(round((saved_usd / mkt_total) * 100)) if mkt_total > 0 else 0
-        trial_tag = "Yes ($1.00 Free Welcome Credit)" if spec["free_trial"] and eff_sec == 5 else "Paid ($10+ PAYG)"
+        trial_tag = "Yes ($1.00 Free Welcome Credit)" if spec["free_trial"] and eff_sec == 5 else "Paid ($9+ PAYG)"
         summary = (
             f"{count}x {eff_sec}s {spec['resolution']} on {model}: "
             f"${our_total:.2f} USD on AI Model Router vs ${mkt_total:.2f} on Fal.ai "
@@ -721,11 +979,13 @@ class AIModelRouterPriceEstimator:
 
 
 NODE_CLASS_MAPPINGS = {
+    "AIModelRouterImageGenerator": AIModelRouterImageGenerator,
     "AIModelRouterVideoGenerator": AIModelRouterVideoGenerator,
     "AIModelRouterPriceEstimator": AIModelRouterPriceEstimator,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
+    "AIModelRouterImageGenerator": "AI Model Router · Image Generator (Nano Banana 3 / GPT-Image 2.6 / Seedream 5.5)",
     "AIModelRouterVideoGenerator": "AI Model Router · Video Generator (Seedance 2.6 / Kling 4.0 / Veo 3.1)",
     "AIModelRouterPriceEstimator": "AI Model Router · Video Cost & Savings Estimator ($0 Offline)",
 }
