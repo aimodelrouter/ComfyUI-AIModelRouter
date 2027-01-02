@@ -1,16 +1,16 @@
 # ComfyUI-AIModelRouter — Seedance 2.6, Kling 4.0 ($0.035/s) & Google Veo 3.1 ($0.22) Nodes
 
 [![Website](https://img.shields.io/badge/Website-aimodelrouter.ai-0071e3)](https://aimodelrouter.ai/?utm_source=comfyui_node)
-[![Free Trial](https://img.shields.io/badge/Free%20Credit-%241.00%20No%20Card-059669)](https://aimodelrouter.ai/dashboard?utm_source=comfyui_node)
-[![Pricing](https://img.shields.io/badge/Save%20vs%20Fal.ai-60%25--89%25%20OFF-10b981)](https://aimodelrouter.ai/pricing?utm_source=comfyui_node)
+[![Free Trial](https://img.shields.io/badge/Free%20Trial-1%20Web%20%2B%205%20API%20Calls%20(No%20Card)-059669)](https://aimodelrouter.ai/dashboard?utm_source=comfyui_node)
+[![Pricing](https://img.shields.io/badge/Save%20vs%20Public%20List-Up%20to%2089%25%20OFF-10b981)](https://aimodelrouter.ai/pricing?utm_source=comfyui_node)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-Zero-dependency **ComfyUI** custom nodes for generating synchronized native-audio AI videos across **13 verified production models** (**ByteDance Seedance 2.6 / 2.5**, **Kuaishou Kling 4.0 Flash / 4.5 Preview**, and **Google Veo 3.1 Lite**) through **[AI Model Router](https://aimodelrouter.ai/?utm_source=comfyui_node)** — saving **60%–89%** compared to prevailing cloud API rates while charging **$0.00** on failed or timed-out jobs.
+Zero-dependency **ComfyUI** custom nodes for generating synchronized native-audio AI videos and 4K `32-bit RGBA` / C2PA images across **31 live production SKUs** (`22` video + `9` image, including **Seedance 2.6**, **Kling 4.0/4.5**, **Google Veo 3.1 Lite**, **MiniMax Hailuo H3**, **xAI Grok Imagine**, **Meta Muse 2.0**, **Alibaba HappyWan**, **Nano Banana 3**, **Seedream 5.5**, and **BFL FLUX**) through **[AI Model Router](https://aimodelrouter.ai/?utm_source=comfyui_node)** — saving **up to 89%** below official & Fal.ai public list rates (`verified 2027-01-02`) while charging **$0.00** on failed or timed-out jobs.
 
 - **Zero Extra `pip` Dependencies**: Uses Python's standard `urllib.request` + ComfyUI's built-in `torch` / `numpy` / `Pillow` runtime. Drops cleanly into any ComfyUI Desktop, Portable (Windows), Linux, or macOS setup without breaking existing environments.
 - **Text-to-Video (T2V), Image-to-Video (I2V), & 2-Frame Start+End Keyframes**: Pipe any ComfyUI `IMAGE` output (`LoadImage`, `KSampler`, `Flux`, `SDXL`) directly into `start_image` (and optional `end_image` on Kling 4.0/4.5 & Google Veo 3.1 Lite at `$0` surcharge).
 - **Safe API-Key Handling**: Reads `AIMODELROUTER_API_KEY` from your environment when the `api_key` widget is left blank so exported ComfyUI workflow `.json` / `.png` files never leak your key.
-- **Start Free ($1.00 Credit · No Card Required)**: Claim an `amr_live_...` key at **[aimodelrouter.ai/dashboard](https://aimodelrouter.ai/dashboard?utm_source=comfyui_node)** and render your first 5-second 720p clip free (`Kling 4.0 Flash` `$0.175` or `Seedance 2.6 Flash` `$0.395`).
+- **Start Free (1 Web Preview + 5 Free External API Test Calls · No Card Required)**: Claim an `amr_live_...` key at **[aimodelrouter.ai/dashboard](https://aimodelrouter.ai/dashboard?utm_source=comfyui_node)** — ComfyUI node requests automatically draw from your **5 free external API test calls** (`1K` image = `1` call, `5s` clip on `Kling 4.0 Flash`, `Seedance 2.5 Flash`, or `Hailuo H3 480p` = `2` calls).
 
 ---
 
@@ -53,7 +53,7 @@ Restart ComfyUI — no additional packages are required.
 
 ## Quickstart & Authentication
 
-1. Get your `amr_live_...` API key (includes **$1.00 free welcome credit**) at **[aimodelrouter.ai/dashboard](https://aimodelrouter.ai/dashboard?utm_source=comfyui_node)**.
+1. Get your `amr_live_...` API key (includes **1 free Web Studio preview + 5 free external API test calls, no card required**) at **[aimodelrouter.ai/dashboard](https://aimodelrouter.ai/dashboard?utm_source=comfyui_node)**.
 2. Set the environment variable before starting ComfyUI (recommended so exported workflows stay secret-free):
    ```bash
    export AIMODELROUTER_API_KEY="amr_live_YOUR_KEY"
@@ -72,14 +72,14 @@ Three complete pipelines in [`workflows/`](./workflows/). Each opens with a note
 | **[`02-ecommerce-nano-banana-3-4k-rgba-to-veo-3-1-product-ad.json`](./workflows/02-ecommerce-nano-banana-3-4k-rgba-to-veo-3-1-product-ad.json)** | A 4K transparent product cutout, then an 8s Veo 3.1 Lite ad | **`$0.259`** | `$0.70` |
 | **[`03-faceless-shorts-kling-4-0-flash-batch-9x16.json`](./workflows/03-faceless-shorts-kling-4-0-flash-batch-9x16.json)** | Three 5s vertical Kling 4.0 Flash clips with stereo sound | **`$0.525`** | `$1.41` |
 
-The `$1.00` starter credit covers one preview in total: a 5s clip on Kling 4.0 Flash or a Seedance Flash model, or one 1K image on Nano Banana 3 or GPT-Image 2.6. Full pipelines need a top-up from `$9`.
+Your **5 free external API test calls** cover up to five `1K` images (`Nano Banana 3`, `GPT-Image 2.6`, or `Seedream 5.5`), or one `5s` clip (`Kling 4.0 Flash`, `Seedance 2.5 Flash`, or `Hailuo H3 480p`) plus three `1K` images. Unlock full production limits (`120 RPM`, `2K/4K` & `1080p`) with a one-time `$5.00` developer unlock after your first API `200 OK`, or `$9` Card / `$5` USDC PAYG.
 
 ## Single-Node Examples
 
 Drag any JSON file from [`example_workflows/`](./example_workflows/) straight onto the ComfyUI canvas:
 
-1. **[`seedance_2_6_native_audio_t2v.json`](./example_workflows/seedance_2_6_native_audio_t2v.json)** — ByteDance Seedance 2.6 Flash Text-to-Video with synchronized stereo Foley & dialogue (`$0.395` for 5s, covered by your `$1.00` welcome credit) + `$0` offline Cost Estimator node.
-2. **[`kling_4_0_flash_i2v_keyframe.json`](./example_workflows/kling_4_0_flash_i2v_keyframe.json)** — Kuaishou Kling 4.0 Flash Image-to-Video (`LoadImage` → `AIModelRouterVideoGenerator` at `$0.035/s` = `$0.175` per 5s clip, covered by `$1.00` welcome credit).
+1. **[`seedance_2_6_native_audio_t2v.json`](./example_workflows/seedance_2_6_native_audio_t2v.json)** — ByteDance Seedance 2.6 Flash Text-to-Video with synchronized stereo Foley & dialogue (`$0.395` for 5s) + `$0` offline Cost Estimator node.
+2. **[`kling_4_0_flash_i2v_keyframe.json`](./example_workflows/kling_4_0_flash_i2v_keyframe.json)** — Kuaishou Kling 4.0 Flash Image-to-Video (`LoadImage` → `AIModelRouterVideoGenerator` at `$0.035/s` = `$0.175` per 5s clip).
 3. **[`veo_3_1_lite_first_last_keyframe.json`](./example_workflows/veo_3_1_lite_first_last_keyframe.json)** — Google Veo 3.1 Lite 8-second Start+End 2-Keyframe camera transition (`$0.22` flat 720p / `$0.34` True 1080p, `$0` extra for 2 keyframes).
 
 ### Node Outputs (`AIModelRouterVideoGenerator`)
