@@ -1,0 +1,398 @@
+{
+  "last_node_id": 8,
+  "last_link_id": 5,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        550,
+        520
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "title": "SCENARIO 2: AI Short-Drama & Faceless Multi-Shot Async Pipeline ($0.015/s Draft -> Seedance 2.6 Hero)",
+      "properties": {
+        "text": ""
+      },
+      "widgets_values": [
+        "AI SHORT DRAMA / FACELESS MATRIX: CHARACTER LOCK + $0.015/s HAILUO H3 B-ROLL + SEEDANCE 2.6 DIALOGUE\n\nVERIFIED SINGLE-RUN COST RECEIPT (Competitor public list prices verified 2027-01-02):\n  Anchor Character Sheet (Nano Banana 3 1K)            $0.019   (Fal.ai list $0.150)\n  Shot 1 Establishing Cut (Hailuo H3 480p $0.015/s 5s) $0.075   (Ultra-low-cost storyboard / B-roll)\n  Shot 2 Dialogue Close-Up (Seedance 2.6 $0.139/s 5s)  $0.695   (Fal.ai list $2.500 — SAVE 72%)\n  Shot 3 Action Reaction (Hailuo H3 768p $0.025/s 5s)  $0.125   (32kHz stereo native Foley)\n  -------------------------------------------------------------------------\n  Full 3-Shot 15s Narrative Sequence Total             $0.914   (vs ~$3.25+ list — SAVE 72%)\n  Failed / Timed-Out / Blocked Async Jobs              $0.00    (<1s automatic refund SLA)\n\nNOTE ON `custom_model_id` OVERRIDE:\n  Shots 1 & 3 use `custom_model_id` = `minimax/hailuo-h3-480p` ($0.015/s) and `minimax/hailuo-h3` ($0.025/s),\n  demonstrating how any of our 28 live visual SKUs can be called directly inside ComfyUI!\n  Live 30d Success Rate & P95 Telemetry: https://aimodelrouter.ai/status\n  Get API Key (1 Web Preview + 5 Free External API Calls): https://aimodelrouter.ai/dashboard?utm_source=comfyui_wf02_shortdrama&utm_medium=workflow_json&utm_campaign=p2_external_api"
+      ],
+      "color": "#323",
+      "bgcolor": "#535"
+    },
+    {
+      "id": 2,
+      "type": "AIModelRouterImageGenerator",
+      "pos": [
+        630,
+        40
+      ],
+      "size": [
+        430,
+        340
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "title": "1. Lead Character Continuity Anchor ($0.019)",
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            1,
+            2,
+            3
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "billing_receipt_json",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AIModelRouterImageGenerator"
+      },
+      "widgets_values": [
+        "google/nano-banana-3",
+        "Cinematic 9:16 portrait of a detective in a charcoal trench coat standing under a rain-slicked amber streetlamp in a neo-noir alley, consistent facial structure, 35mm anamorphic lens.",
+        "1K",
+        "9:16",
+        "opaque",
+        301,
+        "fixed",
+        "drama_char_anchor",
+        ""
+      ]
+    },
+    {
+      "id": 3,
+      "type": "AIModelRouterVideoGenerator",
+      "pos": [
+        1110,
+        40
+      ],
+      "size": [
+        450,
+        380
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "title": "2. Shot 1 · Hailuo H3 $0.015/s Establishing Shot ($0.075)",
+      "inputs": [
+        {
+          "name": "start_image",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "end_image",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "preview_frames",
+          "type": "IMAGE",
+          "links": [
+            4
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "mp4_filepath",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "video_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        },
+        {
+          "name": "billing_receipt_json",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 3
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AIModelRouterVideoGenerator"
+      },
+      "widgets_values": [
+        "kuaishou/kling-4.0-flash",
+        "Wide establishing tracking shot: the detective walks forward through rain puddles reflecting neon signage, footsteps splashing on wet pavement with distant thunder Foley.",
+        5,
+        "9:16",
+        true,
+        302,
+        "fixed",
+        "drama_shot1_hailuo_480p",
+        "",
+        "minimax/hailuo-h3-480p",
+        16
+      ]
+    },
+    {
+      "id": 4,
+      "type": "AIModelRouterVideoGenerator",
+      "pos": [
+        1110,
+        460
+      ],
+      "size": [
+        450,
+        380
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "title": "3. Shot 2 · Seedance 2.6 Lip-Synced Dialogue Hero ($0.695)",
+      "inputs": [
+        {
+          "name": "start_image",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "end_image",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "preview_frames",
+          "type": "IMAGE",
+          "links": [
+            5
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "mp4_filepath",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "video_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        },
+        {
+          "name": "billing_receipt_json",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 3
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AIModelRouterVideoGenerator"
+      },
+      "widgets_values": [
+        "bytedance/seedance-2.6",
+        "Medium close-up: the detective looks up into the rain and speaks clearly in English with calm gravel: 'The ledger never left the harbor.' Authentic lip-sync and stereo rain room acoustics.",
+        5,
+        "9:16",
+        true,
+        303,
+        "fixed",
+        "drama_shot2_seedance26",
+        "",
+        "",
+        16
+      ]
+    },
+    {
+      "id": 5,
+      "type": "AIModelRouterVideoGenerator",
+      "pos": [
+        1110,
+        880
+      ],
+      "size": [
+        450,
+        380
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "title": "4. Shot 3 · Hailuo H3 768p $0.025/s Cliffhanger Cut ($0.125)",
+      "inputs": [
+        {
+          "name": "start_image",
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "name": "end_image",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "preview_frames",
+          "type": "IMAGE",
+          "links": null,
+          "slot_index": 0
+        },
+        {
+          "name": "mp4_filepath",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "video_url",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        },
+        {
+          "name": "billing_receipt_json",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 3
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AIModelRouterVideoGenerator"
+      },
+      "widgets_values": [
+        "kuaishou/kling-4.0-flash",
+        "Rapid whip-pan from the detective's shoulder to a black sedan accelerating out of the fog, wet tire screech and low suspense cello swell.",
+        5,
+        "9:16",
+        true,
+        304,
+        "fixed",
+        "drama_shot3_hailuo_768p",
+        "",
+        "minimax/hailuo-h3",
+        16
+      ]
+    },
+    {
+      "id": 6,
+      "type": "PreviewImage",
+      "pos": [
+        1610,
+        40
+      ],
+      "size": [
+        340,
+        300
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "title": "Shot 1 Preview (Hailuo H3 $0.075)",
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 4
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      }
+    },
+    {
+      "id": 7,
+      "type": "PreviewImage",
+      "pos": [
+        1610,
+        460
+      ],
+      "size": [
+        340,
+        300
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "title": "Shot 2 Preview (Seedance 2.6 Dialogue)",
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 5
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      2,
+      0,
+      5,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      3,
+      0,
+      6,
+      0,
+      "IMAGE"
+    ],
+    [
+      5,
+      4,
+      0,
+      7,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "info": "Scenario 2: AI Short-Drama & Faceless multi-shot async flow combining Hailuo H3 ($0.015/s) + Seedance 2.6 ($0.139/s) with $0 failed-job auto-refund."
+  },
+  "version": 0.4
+}
